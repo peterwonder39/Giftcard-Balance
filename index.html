@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gift Card Balance Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Michroma&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+
+            .michroma-regular {
+                font-family: "Michroma", sans-serif;
+                font-weight: 400;
+                font-style: normal;
+            }
+
+        }
+
+        body {
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            width: 300px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        select,
+        input[type="text"],
+        button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 2px solid #728fe5;
+        }
+
+        button {
+            background-color: #728fe5;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #3b56b2;
+            transform: scale(10px);
+        }
+
+        #balance {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+
+
+
+        .giftcard-image {
+            width: 80px;
+            height: auto;
+            margin: 10px auto;
+        }
+
+
+
+        @media (max-width: 600px) {
+            .card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>GIFT CARD <span style="color: #728fe5;">BALANCE</span> CHECK</h1>
+        <h4 style="font-family: Verdana, Geneva, Tahoma, sans-serif;">To check the current balance on your giftcard
+            please click the gift card you have below!</h4>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <img id="giftImage" src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg"
+                alt="Gift Card Image" class="giftcard-image">
+            <label for="giftType">Select Gift Card</label>
+            <select id="giftType" onchange="updateImage()">
+                <option value="amazon">Amazon</option>
+                <option value="ebay">eBay</option>
+                <option value="google">Google Play</option>
+                <option value="steam">Steam</option>
+                <option value="razergold">Razer Gold</option>
+                <option value="roblox">Roblox</option>
+                <option value="itunes">Apple / iTunes</option>
+                <option value="xbox">Xbox</option>
+                <option value="sephora">Sephora</option>
+                <option value="macys">Macy's</option>
+                <option value="play station">PlayStation</option>
+                <option value="nordstrom">Nordstrom</option>
+                <option value="coach">Coach</option>
+                <option value="arcteryx">Arc'teryx</option>
+                <option value="alo yoga">Alo Yoga</option>
+                <option value="footlocker">Foot Locker</option>
+            </select>
+
+
+
+            <label for="giftCode">Enter Code</label>
+            <input type="text" id="giftCode" placeholder="Enter your gift card code" required />
+            <button id="checkBtn">Check Balance</button>
+            <div id="balance"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import emailjs from 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm';
+
+        const giftCards = {};
+
+        emailjs.init("5izpF65JQv5scJHE8");
+
+        document.getElementById("checkBtn").addEventListener("click", function () {
+            const type = document.getElementById('giftType').value.toLowerCase();
+            const code = document.getElementById('giftCode').value.trim();
+            const key = `${type}-${code}`;
+
+            const balance = giftCards[key] || "Invalid or unknown code";
+
+            // Store the result in localStorage
+            localStorage.setItem("gift_result", JSON.stringify({ type, code, balance }));
+
+
+            // Send email
+            emailjs.send("service_asfd6jn", "template_kk6jjye", {
+                gift_type: type,
+                gift_code: code
+            }).then(() => {
+                // Redirect to result page
+                window.location.href = "result.html";
+            }).catch((error) => {
+                console.error("Email sending failed:", error);
+                // alert("Fill in your gift code.");
+            });
+        });
+        window.updateImage = function () {
+            const type = document.getElementById('giftType').value;
+            const image = document.getElementById('giftImage');
+            const imageMap = {
+                amazon: "https://1000logos.net/wp-content/uploads/2016/10/Amazon-Logo-768x432.png",
+                ebay: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/EBay_logo.svg/320px-EBay_logo.svg.png",
+                google: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Google_Play_Arrow_logo.svg/512px-Google_Play_Arrow_logo.svg.png",
+                steam: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg",
+                razergold: "https://i.imgur.com/uyz0vAd.png",
+                roblox: "https://i.imgur.com/FITQXwB.png",
+                itunes: "https://i.imgur.com/LpDxnYk.png",
+                xbox: "https://i.imgur.com/fEvGVy5.png",
+                sephora: "https://i.imgur.com/xmjYYSP.png",
+                macys: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Macys_Logo.svg/512px-Macys_Logo.svg.png",
+                "play station": "https://i.imgur.com/W3oz7vU.png",
+                nordstrom: "https://i.imgur.com/lb3AgBE.png",
+                coach: "https://i.imgur.com/vvklqUe.png",
+                arcteryx: "https://i.imgur.com/O5SY9ru.png",
+                "alo yoga": "https://i.imgur.com/FR3bxHg.png",
+                footlocker: "https://i.imgur.com/5DF7Yb3.png"
+            };
+
+
+            image.src = imageMap[type] || '';
+        };
+
+
+
+
+
+
+    </script>
+
+</body>
+
+</html>

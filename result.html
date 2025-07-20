@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gift Card Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Michroma&display=swap"
+        rel="stylesheet">
+    <style>
+        *{
+            .michroma-regular {
+                font-family: "Michroma", sans-serif;
+                font-weight: 400;
+                font-style: normal;
+            }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+
+        .result-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .result-box h1 {
+            margin-bottom: 20px;
+        }
+
+        .result-box p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #728fe5;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        a:hover{
+            background-color: #3b56b2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="result-box">
+        <h1>Gift Card balance</h1>
+        <!-- <p id="type"></p>
+        <p id="code"></p> -->
+        <p id="balance"></p>
+        <a href="index.html">Check Another</a>
+    </div>
+
+    <script>
+        const data = JSON.parse(localStorage.getItem("gift_result"));
+
+        if (data) {
+            // document.getElementById("type").textContent = `Type: ${data.type.toUpperCase()}`;
+            // document.getElementById("code").textContent = `Code: ${data.code}`;
+            document.getElementById("balance").textContent = `Balance: ${data.balance}`;
+        } else {
+            document.querySelector(".result-box").innerHTML = "<p>No data found.</p><a href='index.html'>Go Back</a>";
+        }
+    </script>
+</body>
+
+</html>
