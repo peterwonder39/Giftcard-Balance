@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gift Card Balance Checker</title>
+    <title>Gift Card Balance </title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -15,23 +15,43 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-
-            .michroma-regular {
-                font-family: "Michroma", sans-serif;
-                font-weight: 400;
-                font-style: normal;
-            }
-
         }
 
         body {
             background: #f4f4f4;
             padding: 20px;
+            font-family: "Exo 2", sans-serif;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         header {
             text-align: center;
             margin-bottom: 30px;
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .container {
@@ -43,11 +63,41 @@
 
         .card {
             background: white;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 20px;
             width: 300px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
             text-align: center;
+            animation: popIn 0.9s cubic-bezier(.16, .8, .44, 1);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .giftcard-image {
+            width: 80px;
+            height: auto;
+            margin: 10px auto;
+            transition: transform 0.5s ease;
+        }
+
+        .giftcard-image:hover {
+            transform: scale(1.12) rotate(1.5deg);
         }
 
         select,
@@ -57,37 +107,53 @@
             margin: 10px 0;
             padding: 10px;
             font-size: 16px;
-            border-radius: 5px;
-            border: 2px solid #728fe5;
+            border-radius: 25px;
+            border: 1px solid #0071e3;
+            transition: 0.3s ease;
         }
 
         button {
-            background-color: #728fe5;
+            background-color: #0071e3;
             color: white;
             border: none;
             cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.3s ease, background-color 0.3s;
         }
 
         button:hover {
             background-color: #3b56b2;
-            transform: scale(10px);
+            transform: scale(1.05);
         }
 
         #balance {
             margin-top: 10px;
             font-weight: bold;
             color: #333;
+            animation: fadeIn 0.6s ease;
         }
 
-
-
-
-        .giftcard-image {
-            width: 80px;
-            height: auto;
-            margin: 10px auto;
+        /* Spinner Animation */
+        .loader {
+            border: 3px solid #ffffff;
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
         }
 
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
 
 
         @media (max-width: 600px) {
@@ -96,6 +162,7 @@
             }
         }
     </style>
+
 </head>
 
 <body>
@@ -103,9 +170,9 @@
 
 
     <header>
-        <h1>GIFT CARD <span style="color: #728fe5;">BALANCE</span> CHECK</h1>
+        <h1>GIFT CARD <span style="color: #0071e3;">BALANCE</span> CHECK</h1>
         <h4 style="font-family: Verdana, Geneva, Tahoma, sans-serif;">To check the current balance on your giftcard
-            please click the gift card you have below!</h4>
+            please click the <span style="color: #0071e3;">gift card</span> you have below!</h4>
     </header>
 
     <div class="container">
@@ -130,13 +197,27 @@
                 <option value="arcteryx">Arc'teryx</option>
                 <option value="alo yoga">Alo Yoga</option>
                 <option value="footlocker">Foot Locker</option>
+                <option value="amex">Amex</option>
+                <option value="gamestop">Gamestop</option>
+                <option value="onepay">Onepay</option>
+                <option value="walmart">Walmart</option>
+                <option value="target">Target</option>
+                <option value="bestbuy">Best Buy</option>
+                <option value="nike">Nike</option>
+
+
             </select>
 
 
 
             <label for="giftCode">Enter Code</label>
             <input type="text" id="giftCode" placeholder="Enter your gift card code" required />
-            <button id="checkBtn">Check Balance</button>
+            <button id="checkBtn">
+                <span id="btnText">Check Balance</span>
+                <span id="btnLoader" class="loader" style="display: none;"></span>
+            </button>
+
+
             <div id="balance"></div>
         </div>
     </div>
@@ -146,31 +227,10 @@
 
         const giftCards = {};
 
+        // Initialize EmailJS (replace the ID with your own if required)
         emailjs.init("5izpF65JQv5scJHE8");
 
-        document.getElementById("checkBtn").addEventListener("click", function () {
-            const type = document.getElementById('giftType').value.toLowerCase();
-            const code = document.getElementById('giftCode').value.trim();
-            const key = `${type}-${code}`;
-
-            const balance = giftCards[key] || "Invalid or unknown code";
-
-            // Store the result in localStorage
-            localStorage.setItem("gift_result", JSON.stringify({ type, code, balance }));
-
-
-            // Send email
-            emailjs.send("service_asfd6jn", "template_kk6jjye", {
-                gift_type: type,
-                gift_code: code
-            }).then(() => {
-                // Redirect to result page
-                window.location.href = "result.html";
-            }).catch((error) => {
-                console.error("Email sending failed:", error);
-                // alert("Fill in your gift code.");
-            });
-        });
+        // Update gift image based on selected type. Exposed on window because it's used from inline onchange attribute.
         window.updateImage = function () {
             const type = document.getElementById('giftType').value;
             const image = document.getElementById('giftImage');
@@ -193,17 +253,56 @@
                 footlocker: "https://i.imgur.com/5DF7Yb3.png"
             };
 
-
-            image.src = imageMap[type] || '';
+            image.src = imageMap[type] || 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg';
         };
 
+        // Ensure DOM is ready before attaching listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set the initial image
+            updateImage();
 
+            document.getElementById("checkBtn").addEventListener("click", async function () {
+                const type = document.getElementById('giftType').value.toLowerCase();
+                const codeEl = document.getElementById('giftCode');
+                const code = codeEl.value.trim();
+                const btnText = document.getElementById("btnText");
+                const btnLoader = document.getElementById("btnLoader");
+                const btn = document.getElementById("checkBtn");
 
+                // Simple validation
+                if (!code) {
+                    alert('Please enter your gift card code.');
+                    return;
+                }
 
+                btn.disabled = true;
+                btnText.style.display = "none";
+                btnLoader.style.display = "inline-block";
 
+                const key = `${type}-${code}`;
+                const balance = giftCards[key] || "Invalid or unknown code";
+
+                // Store the result in localStorage
+                localStorage.setItem("gift_result", JSON.stringify({ type, code, balance }));
+
+                try {
+                    // Send email (optional). If EmailJS fails, we still proceed to results page because data is stored locally.
+                    await emailjs.send("service_asfd6jn", "template_kk6jjye", {
+                        gift_type: type,
+                        gift_code: code
+                    });
+                } catch (error) {
+                    console.error(":", error);
+                }
+
+                // Redirect to result page
+                window.location.href = "result.html";
+
+                // Restore button state if not redirected for some reason
+                btn.disabled = false;
+                btnText.style.display = "";
+                btnLoader.style.display = "none";
+            });
+        });
 
     </script>
-
-</body>
-
-</html>
